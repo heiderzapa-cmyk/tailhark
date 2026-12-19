@@ -1,0 +1,25 @@
+meta {
+  name: Create project - inválido (422)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/projects
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "", "slug": "bad slug", "environment": "nope" }
+}
+
+tests {
+  test("devuelve los errores de validación", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.errors.name).to.exist;
+    expect(res.body.errors.slug).to.exist;
+    expect(res.body.errors.environment).to.exist;
+  });
+}
+

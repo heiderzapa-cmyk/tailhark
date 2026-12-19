@@ -1,0 +1,26 @@
+meta {
+  name: Create integration - slack inválida (422)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/integrations
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Slack falso",
+    "channel": "slack",
+    "webhook_url": "https://example.com/not-slack"
+  }
+}
+
+tests {
+  test("rechaza una URL que no es de Slack", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.errors.webhook_url).to.exist;
+  });
+}

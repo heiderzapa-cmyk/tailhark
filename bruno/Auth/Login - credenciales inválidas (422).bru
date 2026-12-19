@@ -1,0 +1,23 @@
+meta {
+  name: Login - credenciales inválidas (422)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  { "email": "{{email}}", "password": "wrong-password" }
+}
+
+tests {
+  test("rechaza credenciales inválidas", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.errors.email).to.exist;
+  });
+}
+

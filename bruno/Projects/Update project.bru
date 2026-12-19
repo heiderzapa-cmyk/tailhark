@@ -1,0 +1,32 @@
+meta {
+  name: Update project
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/projects/{{projectId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Bruno Project (editado)",
+    "slug": "bruno-project-edited-{{$timestamp}}",
+    "environment": "production",
+    "is_active": true
+  }
+}
+
+tests {
+  test("actualiza y vuelve al proyecto", function () {
+    expect(res.body.component).to.equal("Projects/Show");
+    expect(res.body.props.project.name).to.equal("Bruno Project (editado)");
+  });
+}
+
+docs {
+  Con `is_active: false` el proyecto queda en pausa y la ingesta responde 403.
+}
+

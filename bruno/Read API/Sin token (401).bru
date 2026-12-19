@@ -1,0 +1,17 @@
+meta {
+  name: Sin token (401)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/projects
+  body: none
+  auth: none
+}
+
+tests {
+  test("exige un token", function () {
+    expect(res.status).to.equal(401);
+  });
+}

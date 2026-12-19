@@ -1,0 +1,27 @@
+meta {
+  name: Ingest - lote vacío (422)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/ingest/logs
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiKey}}
+}
+
+body:json {
+  { "events": [] }
+}
+
+tests {
+  test("rechaza un lote vacío", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.error).to.equal("validation_failed");
+  });
+}
+

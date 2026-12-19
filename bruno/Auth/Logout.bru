@@ -1,0 +1,19 @@
+meta {
+  name: Logout
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/logout
+  body: none
+  auth: none
+}
+
+tests {
+  test("cierra sesión y vuelve al login", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.component).to.equal("auth/Login");
+  });
+}
+

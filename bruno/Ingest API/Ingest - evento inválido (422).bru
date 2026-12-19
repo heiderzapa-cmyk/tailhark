@@ -1,0 +1,27 @@
+meta {
+  name: Ingest - evento inválido (422)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/ingest/logs
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiKey}}
+}
+
+body:json {
+  { "events": [{ "level": "info", "message": "   " }] }
+}
+
+tests {
+  test("detalla el campo inválido", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.details[0].field).to.equal("message");
+  });
+}
+

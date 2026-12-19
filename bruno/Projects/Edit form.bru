@@ -1,0 +1,18 @@
+meta {
+  name: Edit form
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/projects/{{projectId}}/edit
+  body: none
+  auth: none
+}
+
+tests {
+  test("devuelve el formulario de edición", function () {
+    expect(res.body.component).to.equal("Projects/Edit");
+  });
+}
+

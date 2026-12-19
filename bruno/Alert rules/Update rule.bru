@@ -1,0 +1,31 @@
+meta {
+  name: Update rule
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/projects/{{projectId}}/alert-rules/{{ruleId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Critical spike",
+    "level": "critical",
+    "threshold_count": 1,
+    "window_minutes": 10,
+    "webhook_url": "https://httpbin.org/post",
+    "is_enabled": false
+  }
+}
+
+tests {
+  test("actualiza la regla", function () {
+    const rule = res.body.props.rules.find((r) => r.id == bru.getVar("ruleId"));
+    expect(rule.name).to.equal("Critical spike");
+    expect(rule.is_enabled).to.equal(false);
+  });
+}
+

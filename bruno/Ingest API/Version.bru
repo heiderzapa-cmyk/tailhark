@@ -1,0 +1,22 @@
+meta {
+  name: Version
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/version
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: http://127.0.01:8000
+}
+
+tests {
+  test("responde con la versión del framework", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.laravel).to.be.a("string");
+  });
+}

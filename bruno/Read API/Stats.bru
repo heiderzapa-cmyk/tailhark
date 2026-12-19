@@ -1,0 +1,23 @@
+meta {
+  name: Stats
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/stats?hours=24
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiToken}}
+}
+
+tests {
+  test("resume el volumen por nivel", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.by_level).to.have.property("error");
+    expect(res.body.top_errors).to.be.an("array");
+  });
+}

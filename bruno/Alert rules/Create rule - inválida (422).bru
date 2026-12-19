@@ -1,0 +1,25 @@
+meta {
+  name: Create rule - inválida (422)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/alert-rules
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "x", "level": "nope", "threshold_count": 0, "window_minutes": 5000, "webhook_url": "not a url" }
+}
+
+tests {
+  test("devuelve los errores de validación", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.errors.level).to.exist;
+    expect(res.body.errors.threshold_count).to.exist;
+    expect(res.body.errors.webhook_url).to.exist;
+  });
+}
+

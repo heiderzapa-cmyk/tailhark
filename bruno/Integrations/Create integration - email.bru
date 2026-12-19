@@ -1,0 +1,39 @@
+meta {
+  name: Create integration - email
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/integrations
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Guardia por correo",
+    "channel": "email",
+    "email": "oncall@example.com",
+    "is_enabled": true
+  }
+}
+
+script:post-response {
+  const list = (res.body.props && res.body.props.integrations) || [];
+  const mine = list.filter((item) => item.name === "Guardia por correo");
+  if (mine.length) {
+    bru.setVar("integrationId", mine[mine.length - 1].id);
+  }
+}
+
+tests {
+  test("crea la integración", function () {
+    expect(res.body.component).to.equal("Integrations/Index");
+    expect(bru.getVar("integrationId")).to.be.a("number");
+  });
+}
+
+docs {
+  Para Slack usa channel "slack" y un Incoming Webhook real (https://hooks.slack.com/services/...). Para un webhook genérico, channel "webhook" y webhook_url.
+}

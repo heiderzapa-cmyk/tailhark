@@ -1,0 +1,61 @@
+meta {
+  name: Ingest logs (Bearer)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/ingest/logs
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiKey}}
+}
+
+body:json {
+  {
+    "events": [
+      {
+        "level": "info",
+        "message": "Deploy finished",
+        "occurred_at": "{{$isoTimestamp}}"
+      },
+      {
+        "level": "warning",
+        "message": "Slow query (1.2s)",
+        "context": {
+          "table": "orders"
+        }
+      },
+      {
+        "level": "error",
+        "message": "Payment failed: card declined",
+        "context": {
+          "order": 42
+        }
+      },
+      {
+        "level": "critical",
+        "message": "Database connection lost"
+      }
+    ]
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:8000
+}
+
+tests {
+  test("lote aceptado", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.status).to.equal("accepted");
+    expect(res.body.accepted).to.equal(4);
+  });
+}
+
+docs {
+  Necesita `apiKey` (se rellena al crear el proyecto) y el worker de cola corriendo para que los logs se guarden.
+}

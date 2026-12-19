@@ -1,0 +1,28 @@
+meta {
+  name: Ingest logs (X-Ingest-Key)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/ingest/logs
+  body: json
+  auth: none
+}
+
+headers {
+  X-Ingest-Key: {{apiKey}}
+  X-Batch-Id: bruno-batch-1
+}
+
+body:json {
+  { "events": [{ "level": "error", "message": "Timeout calling tax service" }] }
+}
+
+tests {
+  test("usa el batch id enviado", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.batch_id).to.equal("bruno-batch-1");
+  });
+}
+

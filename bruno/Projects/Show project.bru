@@ -1,0 +1,20 @@
+meta {
+  name: Show project
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/projects/{{projectId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("muestra el proyecto sin exponer el hash de la key", function () {
+    expect(res.body.component).to.equal("Projects/Show");
+    expect(res.body.props.project.api_key_hash).to.be.undefined;
+    expect(res.body.props.series).to.have.length(24);
+  });
+}
+

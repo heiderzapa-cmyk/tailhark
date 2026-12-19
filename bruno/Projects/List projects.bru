@@ -1,0 +1,19 @@
+meta {
+  name: List projects
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/projects
+  body: none
+  auth: none
+}
+
+tests {
+  test("lista los proyectos", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.component).to.equal("Projects/Index");
+  });
+}
+

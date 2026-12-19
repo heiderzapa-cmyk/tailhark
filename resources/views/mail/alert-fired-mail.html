@@ -1,0 +1,12 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>{{ rule }}</h1>
+    <p>
+        <strong>{{ project }}</strong> logged {{ count }} {{ level }} events in the last
+        {{ window_minutes }} minutes, which reached the threshold of this alert rule.
+    </p>
+
+    {{ mail.button("Open project", url) }}
+{% endblock %}

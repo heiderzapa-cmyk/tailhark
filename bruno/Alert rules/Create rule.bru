@@ -1,0 +1,42 @@
+meta {
+  name: Create rule
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/alert-rules
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Too many errors",
+    "level": "error",
+    "threshold_count": 3,
+    "window_minutes": 5,
+    "channel": "webhook",
+    "webhook_url": "https://httpbin.org/post",
+    "is_enabled": true
+  }
+}
+
+script:post-response {
+  const rules = (res.body.props && res.body.props.rules) || [];
+  if (rules.length) {
+    bru.setVar("ruleId", rules[rules.length - 1].id);
+  }
+}
+
+tests {
+  test("crea la regla", function () {
+    expect(res.body.component).to.equal("Projects/Show");
+    expect(res.body.props.rules.length).to.be.greaterThan(0);
+  });
+}
+
+docs {
+  Con umbral 3 en 5 minutos, envía 3 errores por la API de ingesta para disparar el webhook.
+}
+

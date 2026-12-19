@@ -1,0 +1,41 @@
+meta {
+  name: Create rule - con integración
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/alert-rules
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Errores a la guardia",
+    "level": "error",
+    "threshold_count": 3,
+    "window_minutes": 5,
+    "integration_id": {{integrationId}},
+    "is_enabled": true
+  }
+}
+
+script:post-response {
+  const rules = (res.body.props && res.body.props.rules) || [];
+  const mine = rules.filter((rule) => rule.name === "Errores a la guardia");
+  if (mine.length) {
+    bru.setVar("integrationRuleId", mine[mine.length - 1].id);
+  }
+}
+
+tests {
+  test("la regla usa la integración", function () {
+    const rule = res.body.props.rules.find((r) => r.id === bru.getVar("integrationRuleId"));
+    expect(rule.integration_id).to.equal(bru.getVar("integrationId"));
+  });
+}
+
+docs {
+  Ejecuta antes "Integrations → Create integration - email" para tener integrationId.
+}

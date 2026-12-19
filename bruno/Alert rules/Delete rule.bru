@@ -1,0 +1,19 @@
+meta {
+  name: Delete rule
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/projects/{{projectId}}/alert-rules/{{ruleId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("borra la regla", function () {
+    expect(res.body.component).to.equal("Projects/Show");
+    expect(res.body.props.rules.find((r) => r.id == bru.getVar("ruleId"))).to.be.undefined;
+  });
+}
+

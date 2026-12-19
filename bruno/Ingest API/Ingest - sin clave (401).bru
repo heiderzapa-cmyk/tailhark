@@ -1,0 +1,23 @@
+meta {
+  name: Ingest - sin clave (401)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/ingest/logs
+  body: json
+  auth: none
+}
+
+body:json {
+  { "events": [{ "level": "info", "message": "x" }] }
+}
+
+tests {
+  test("rechaza sin API key", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.equal("unauthorized");
+  });
+}
+

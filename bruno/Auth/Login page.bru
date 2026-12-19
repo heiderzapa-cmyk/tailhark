@@ -1,0 +1,18 @@
+meta {
+  name: Login page
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/login
+  body: none
+  auth: none
+}
+
+tests {
+  test("muestra el login a invitados (o redirige si ya hay sesión)", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+

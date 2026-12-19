@@ -1,0 +1,22 @@
+meta {
+  name: Dashboard (por proyecto)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/dashboard
+  body: none
+  auth: none
+}
+
+params:query {
+  project: {{projectId}}
+}
+
+tests {
+  test("filtra por proyecto", function () {
+    expect(res.body.props.selected_project).to.equal(Number(bru.getVar("projectId")));
+  });
+}
+

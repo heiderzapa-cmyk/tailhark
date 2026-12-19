@@ -1,0 +1,21 @@
+meta {
+  name: Delete integration
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/integrations/{{integrationId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("elimina la integración (ya sin reglas)", function () {
+    expect(res.body.props.integrations.every((i) => i.id !== bru.getVar("integrationId"))).to.equal(true);
+  });
+}
+
+docs {
+  Si alguna regla aún usa la integración, el borrado se rechaza con un toast de error y la integración sigue existiendo.
+}

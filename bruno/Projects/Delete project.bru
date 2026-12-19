@@ -1,0 +1,22 @@
+meta {
+  name: Delete project
+  type: http
+  seq: 99
+}
+
+delete {
+  url: {{baseUrl}}/projects/{{projectId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("borra el proyecto y vuelve al listado", function () {
+    expect(res.body.component).to.equal("Projects/Index");
+  });
+}
+
+docs {
+  Borra también sus logs, reglas y alertas. Ejecútalo al final.
+}
+

@@ -1,0 +1,20 @@
+meta {
+  name: Dashboard
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/dashboard
+  body: none
+  auth: none
+}
+
+tests {
+  test("devuelve métricas y serie de 24 horas", function () {
+    expect(res.body.component).to.equal("Dashboard");
+    expect(res.body.props.series).to.have.length(24);
+    expect(res.body.props.stats).to.have.property("logs");
+  });
+}
+

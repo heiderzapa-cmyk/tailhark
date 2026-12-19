@@ -1,0 +1,18 @@
+meta {
+  name: List integrations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/integrations
+  body: none
+  auth: none
+}
+
+tests {
+  test("lista las integraciones", function () {
+    expect(res.body.component).to.equal("Integrations/Index");
+    expect(res.body.props.integrations).to.be.an("array");
+  });
+}

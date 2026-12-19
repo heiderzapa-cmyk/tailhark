@@ -1,0 +1,36 @@
+meta {
+  name: Create rule - email
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/alert-rules
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Avisar por correo",
+    "level": "error",
+    "threshold_count": 3,
+    "window_minutes": 5,
+    "channel": "email",
+    "email": "oncall@example.com",
+    "is_enabled": true
+  }
+}
+
+tests {
+  test("crea la regla de correo", function () {
+    const rules = res.body.props.rules;
+    const rule = rules[rules.length - 1];
+    expect(rule.channel).to.equal("email");
+    expect(rule.email).to.equal("oncall@example.com");
+  });
+}
+
+docs {
+  Con MAIL_MAILER=log el correo aparece en el log del worker (`Mail logged`).
+}

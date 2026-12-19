@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true">
+    <testsuites>
+        <testsuite name="Tailhark">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <!-- Laravel 12 still calls functions PHP 8.6 deprecates; that noise is not ours. -->
+        <ini name="error_reporting" value="24575"/>
+        <ini name="display_errors" value="1"/>
+        <ini name="log_errors" value="0"/>
+    </php>
+</phpunit>

@@ -1,0 +1,17 @@
+meta {
+  name: Delete rule - con integración
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/projects/{{projectId}}/alert-rules/{{integrationRuleId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("elimina la regla", function () {
+    expect(res.body.props.rules.every((r) => r.id !== bru.getVar("integrationRuleId"))).to.equal(true);
+  });
+}

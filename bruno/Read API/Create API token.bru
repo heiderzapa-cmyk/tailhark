@@ -1,0 +1,28 @@
+meta {
+  name: Create API token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/settings/tokens
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "Bruno" }
+}
+
+script:post-response {
+  // Tras el redirect llegamos a Settings/Tokens: el token en claro solo aparece aquí.
+  if (res.body.flash && res.body.flash.api_token) {
+    bru.setVar("apiToken", res.body.flash.api_token);
+  }
+}
+
+tests {
+  test("entrega el token una sola vez", function () {
+    expect(bru.getVar("apiToken")).to.match(/^thp_/);
+  });
+}

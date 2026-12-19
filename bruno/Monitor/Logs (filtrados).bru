@@ -1,0 +1,26 @@
+meta {
+  name: Logs (filtrados)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/logs
+  body: none
+  auth: none
+}
+
+params:query {
+  project: {{projectId}}
+  level: error
+  q: failed
+  page: 1
+}
+
+tests {
+  test("aplica los filtros", function () {
+    expect(res.body.props.filters.level).to.equal("error");
+    expect(res.body.props.filters.q).to.equal("failed");
+  });
+}
+

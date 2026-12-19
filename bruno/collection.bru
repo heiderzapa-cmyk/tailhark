@@ -1,0 +1,52 @@
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-Inertia: true
+  Sec-Fetch-Site: same-origin
+}
+
+script:pre-request {
+  // Inertia rejects requests without the current asset version (409), so we read it once.
+  if (!bru.getVar('inertiaVersion')) {
+    const baseUrl = bru.interpolate('{{baseUrl}}');
+    if (!baseUrl || baseUrl.includes('{{')) {
+      throw new Error('Selecciona el entorno "Local" (arriba a la derecha) antes de enviar la request.');
+    }
+    const axios = require('axios');
+    let response;
+    try {
+      response = await axios.get(baseUrl + '/login', {
+        headers: { 'X-Inertia': 'true' },
+        validateStatus: () => true,
+      });
+    } catch (error) {
+      // The first request answers 409 (that is how we learn the version); some axios builds throw on it.
+      response = error.response;
+      if (!response) {
+        throw new Error('No pude conectar con ' + baseUrl + '/login. ¿Está corriendo el servidor y es correcta la URL? ' + error.message);
+      }
+    }
+    bru.setVar('inertiaVersion', response.headers['x-inertia-version'] || '');
+  }
+  req.setHeader('X-Inertia-Version', bru.getVar('inertiaVersion'));
+}
+
+script:post-response {
+  // A new frontend build changes the version: forget it so the next request fetches it again.
+  if (res.status === 409) {
+    bru.setVar('inertiaVersion', '');
+  }
+}
+
+docs {
+  # Tailhark
+
+  Colección para probar todos los endpoints.
+
+  1. Selecciona el entorno **Local** (arriba a la derecha).
+  2. Ejecuta **Auth → Register** (o **Login** si ya tienes cuenta). La sesión se guarda en la cookie jar de Bruno.
+  3. Ejecuta **Projects → Create project**: guarda `projectId` y `apiKey` automáticamente.
+  4. Ya puedes probar **Ingest API**, **Alert rules** y **Monitor**.
+
+  Las rutas web responden en JSON gracias a las cabeceras `X-Inertia`; el CSRF se omite con `Sec-Fetch-Site: same-origin`.
+}

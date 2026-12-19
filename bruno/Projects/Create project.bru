@@ -1,0 +1,41 @@
+meta {
+  name: Create project
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/projects
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Bruno Project",
+    "slug": "bruno-project-{{$timestamp}}",
+    "environment": "staging"
+  }
+}
+
+script:post-response {
+  // Tras el redirect llegamos a Projects/Show: guardamos el id y la API key (solo aparece aquí).
+  if (res.body.component === "Projects/Show") {
+    bru.setVar("projectId", res.body.props.project.id);
+    if (res.body.flash && res.body.flash.api_key) {
+      bru.setVar("apiKey", res.body.flash.api_key);
+    }
+  }
+}
+
+tests {
+  test("crea el proyecto y entrega la API key", function () {
+    expect(res.body.component).to.equal("Projects/Show");
+    expect(bru.getVar("apiKey")).to.match(/^thi_/);
+  });
+}
+
+docs {
+  Guarda `projectId` y `apiKey` en variables de la colección para el resto de requests.
+}
+

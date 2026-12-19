@@ -1,0 +1,28 @@
+meta {
+  name: Regenerate API key
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/projects/{{projectId}}/api-key
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.body.flash && res.body.flash.api_key) {
+    bru.setVar("apiKey", res.body.flash.api_key);
+  }
+}
+
+tests {
+  test("entrega una API key nueva", function () {
+    expect(res.body.flash.api_key).to.match(/^thi_/);
+  });
+}
+
+docs {
+  La clave anterior deja de funcionar. La nueva se guarda en `apiKey`.
+}
+

@@ -1,0 +1,26 @@
+meta {
+  name: Ingest - clave inválida (401)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/ingest/logs
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: thi_invalid
+}
+
+body:json {
+  { "events": [{ "level": "info", "message": "x" }] }
+}
+
+tests {
+  test("rechaza una clave desconocida", function () {
+    expect(res.status).to.equal(401);
+  });
+}
+

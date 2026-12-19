@@ -1,0 +1,27 @@
+meta {
+  name: Update integration
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/integrations/{{integrationId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Guardia por correo",
+    "channel": "email",
+    "email": "guardia@example.com",
+    "is_enabled": true
+  }
+}
+
+tests {
+  test("actualiza la integración", function () {
+    const item = res.body.props.integrations.find((i) => i.id === bru.getVar("integrationId"));
+    expect(item.email).to.equal("guardia@example.com");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Test integration
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/integrations/{{integrationId}}/test
+  body: none
+  auth: none
+}
+
+tests {
+  test("envía el mensaje de prueba", function () {
+    expect(res.body.component).to.equal("Integrations/Index");
+  });
+}
+
+docs {
+  Envía una alerta de ejemplo. Con MAIL_MAILER=log aparece como "Mail logged" en el log del worker/servidor. El resultado llega como toast en la web (flash toast / toast_error).
+}
