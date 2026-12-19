@@ -109,7 +109,7 @@ Mientras el paquete viva dentro del repositorio de Tailhark, instálalo desde su
 ```json
 {
     "repositories": [
-        { "type": "path", "url": "../logpulse/clients/laravel" }
+        { "type": "path", "url": "../tailhark/clients/laravel" }
     ]
 }
 ```
