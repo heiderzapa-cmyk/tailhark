@@ -81,7 +81,13 @@ export default function Dashboard({
                 </Select>
                 <Button variant="outline" onClick={toggleLive}>
                     {live ? <Pause className="size-4" /> : <Play className="size-4" />}
-                    {!live ? 'Paused' : status === 'connected' ? 'Live' : 'Reconnecting…'}
+                    {!live
+                        ? 'Paused'
+                        : status === 'connected'
+                          ? 'Live'
+                          : status === 'polling'
+                            ? 'Auto-refresh'
+                            : 'Reconnecting…'}
                     {live && (
                         <span
                             className={`size-2 animate-pulse rounded-full ${status === 'connected' ? 'bg-emerald-500' : 'bg-amber-500'}`}

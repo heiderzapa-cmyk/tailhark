@@ -2,12 +2,17 @@ import '../css/app.css';
 import { createInertiaApp, router, socketId } from '@inertiajs/react';
 import { configureEcho, echo } from '@laravel/echo-react';
 
-configureEcho({
-    broadcaster: 'reverb',
-    namespace: false,
-});
+import { realtimeEnabled } from '@/lib/realtime';
 
-socketId.resolveUsing(() => echo().socketId());
+// Without a websocket key Echo throws on every Inertia request, which would block every form, so it is only wired up when configured.
+if (realtimeEnabled) {
+    configureEcho({
+        broadcaster: 'reverb',
+        namespace: false,
+    });
+
+    socketId.resolveUsing(() => echo().socketId());
+}
 
 void createInertiaApp({
     serverHead: true,
