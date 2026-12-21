@@ -1,6 +1,6 @@
 {
     "name": "@tailhark/mcp",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "MCP server that lets AI assistants read your Tailhark logs, alerts and project health.",
     "license": "MIT",
     "bin": {
@@ -8,6 +8,7 @@
     },
     "files": [
         "dist",
+        "!dist/test",
         "README.md"
     ],
     "type": "module",
