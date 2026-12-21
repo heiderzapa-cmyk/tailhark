@@ -1,5 +1,6 @@
 mod inspire;
 mod prune_logs;
+mod set_admin;
 mod set_plan;
 
 use laravel::schedule::{self, Schedule};

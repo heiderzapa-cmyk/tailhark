@@ -34,6 +34,7 @@ interface Props {
     recent_logs: LogRow[];
     rules: AlertRule[];
     integrations: IntegrationOption[];
+    can_manage: boolean;
 }
 
 function destinationLabel(rule: AlertRule, integrations: IntegrationOption[]) {
@@ -45,7 +46,7 @@ function destinationLabel(rule: AlertRule, integrations: IntegrationOption[]) {
 
 const LIVE_PROPS = ['stats', 'series', 'recent_logs'];
 
-export default function ProjectsShow({ project, stats, series, recent_logs, rules, integrations }: Props) {
+export default function ProjectsShow({ project, stats, series, recent_logs, rules, integrations, can_manage }: Props) {
     useLiveMonitor(LIVE_PROPS, project.id);
     const page = usePage() as unknown as { flash?: Record<string, unknown> };
     const apiKey = typeof page.flash?.api_key === 'string' ? page.flash.api_key : null;
@@ -65,35 +66,39 @@ export default function ProjectsShow({ project, stats, series, recent_logs, rule
                 <Badge variant={project.is_active ? 'secondary' : 'outline'}>
                     {project.is_active ? 'Active' : 'Paused'}
                 </Badge>
-                <Button variant="outline" asChild>
-                    <Link href={`${base}/edit`}>
-                        <Pencil className="size-4" /> Edit
-                    </Link>
-                </Button>
-                <ConfirmButton
-                    title="Regenerate API key?"
-                    description="The current key stops working immediately. Update every service that sends logs with the new key."
-                    actionLabel="Regenerate"
-                    onConfirm={() => router.post(`${base}/api-key`)}
-                >
-                    <Button variant="outline">
-                        <KeyRound className="size-4" /> New key
-                    </Button>
-                </ConfirmButton>
-                <ConfirmButton
-                    title="Delete this project?"
-                    description="All its logs, alert rules and alert history are deleted permanently. This cannot be undone."
-                    actionLabel="Delete project"
-                    destructive
-                    onConfirm={() => router.delete(base)}
-                >
-                    <Button variant="outline" size="icon" aria-label="Delete project">
-                        <Trash2 className="size-4 text-destructive" />
-                    </Button>
-                </ConfirmButton>
+                {can_manage && (
+                    <>
+                        <Button variant="outline" asChild>
+                            <Link href={`${base}/edit`}>
+                                <Pencil className="size-4" /> Edit
+                            </Link>
+                        </Button>
+                        <ConfirmButton
+                            title="Regenerate API key?"
+                            description="The current key stops working immediately. Update every service that sends logs with the new key."
+                            actionLabel="Regenerate"
+                            onConfirm={() => router.post(`${base}/api-key`)}
+                        >
+                            <Button variant="outline">
+                                <KeyRound className="size-4" /> New key
+                            </Button>
+                        </ConfirmButton>
+                        <ConfirmButton
+                            title="Delete this project?"
+                            description="All its logs, alert rules and alert history are deleted permanently. This cannot be undone."
+                            actionLabel="Delete project"
+                            destructive
+                            onConfirm={() => router.delete(base)}
+                        >
+                            <Button variant="outline" size="icon" aria-label="Delete project">
+                                <Trash2 className="size-4 text-destructive" />
+                            </Button>
+                        </ConfirmButton>
+                    </>
+                )}
             </PageHeader>
 
-            {apiKey && <SecretReveal title="Your API key" secret={apiKey} />}
+            {can_manage && apiKey && <SecretReveal title="Your API key" secret={apiKey} />}
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <StatCard label="Logs (24h)" value={formatNumber(stats.logs)} icon={ScrollText} />
@@ -123,13 +128,15 @@ export default function ProjectsShow({ project, stats, series, recent_logs, rule
                             Send an alert to one of your integrations when a level crosses a threshold.
                         </CardDescription>
                     </div>
-                    <CardAction>
-                        <RuleDialog projectId={project.id} integrations={integrations}>
-                            <Button size="sm">
-                                <Plus className="size-4" /> Add rule
-                            </Button>
-                        </RuleDialog>
-                    </CardAction>
+                    {can_manage && (
+                        <CardAction>
+                            <RuleDialog projectId={project.id} integrations={integrations}>
+                                <Button size="sm">
+                                    <Plus className="size-4" /> Add rule
+                                </Button>
+                            </RuleDialog>
+                        </CardAction>
+                    )}
                 </CardHeader>
                 <CardContent>
                     <Table>
@@ -166,31 +173,40 @@ export default function ProjectsShow({ project, stats, series, recent_logs, rule
                                     <TableCell>
                                         <Switch
                                             checked={rule.is_enabled}
+                                            disabled={!can_manage}
                                             onCheckedChange={() => toggle(rule)}
                                             aria-label={`Toggle ${rule.name}`}
                                         />
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        <RuleDialog projectId={project.id} rule={rule} integrations={integrations}>
-                                            <Button variant="ghost" size="icon" aria-label="Edit rule">
-                                                <Pencil className="size-4" />
-                                            </Button>
-                                        </RuleDialog>
-                                        <ConfirmButton
-                                            title="Delete alert rule?"
-                                            description={`"${rule.name}" will stop alerting.`}
-                                            actionLabel="Delete"
-                                            destructive
-                                            onConfirm={() =>
-                                                router.delete(`${base}/alert-rules/${rule.id}`, {
-                                                    preserveScroll: true,
-                                                })
-                                            }
-                                        >
-                                            <Button variant="ghost" size="icon" aria-label="Delete rule">
-                                                <Trash2 className="size-4 text-destructive" />
-                                            </Button>
-                                        </ConfirmButton>
+                                        {can_manage && (
+                                            <>
+                                                <RuleDialog
+                                                    projectId={project.id}
+                                                    rule={rule}
+                                                    integrations={integrations}
+                                                >
+                                                    <Button variant="ghost" size="icon" aria-label="Edit rule">
+                                                        <Pencil className="size-4" />
+                                                    </Button>
+                                                </RuleDialog>
+                                                <ConfirmButton
+                                                    title="Delete alert rule?"
+                                                    description={`"${rule.name}" will stop alerting.`}
+                                                    actionLabel="Delete"
+                                                    destructive
+                                                    onConfirm={() =>
+                                                        router.delete(`${base}/alert-rules/${rule.id}`, {
+                                                            preserveScroll: true,
+                                                        })
+                                                    }
+                                                >
+                                                    <Button variant="ghost" size="icon" aria-label="Delete rule">
+                                                        <Trash2 className="size-4 text-destructive" />
+                                                    </Button>
+                                                </ConfirmButton>
+                                            </>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))}

@@ -22,6 +22,11 @@ pub fn ensure_owner(user: &User, record: &impl Owned) -> laravel::Result<()> {
     laravel::abort_unless(record.owner_id() == user.id, 404)
 }
 
+/// Administrators can look at any record, but only owners can change it.
+pub fn ensure_can_view(user: &User, record: &impl Owned) -> laravel::Result<()> {
+    laravel::abort_unless(user.is_admin || record.owner_id() == user.id, 404)
+}
+
 /// The user's project ids. Never empty, so `IN (...)` stays valid SQL and simply matches nothing.
 pub async fn project_ids(user: &User) -> laravel::Result<Vec<i64>> {
     let mut ids: Vec<i64> = Project::query()

@@ -12,6 +12,8 @@ pub struct User {
     pub email_verified_at: Option<Timestamp>,
     #[default]
     pub plan: String,
+    #[default]
+    pub is_admin: bool,
     #[serde(skip)]
     pub stripe_customer_id: Option<String>,
     #[serde(skip)]

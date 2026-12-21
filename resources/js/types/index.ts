@@ -5,7 +5,7 @@ export const LEVELS: Level[] = ['info', 'warning', 'error', 'critical'];
 export interface SharedProps {
     name: string;
     status: string | null;
-    auth: { user: { id: number; name: string; email: string; plan: string } | null };
+    auth: { user: { id: number; name: string; email: string; plan: string; is_admin: boolean } | null };
     [key: string]: unknown;
 }
 
@@ -22,6 +22,7 @@ export interface Project {
 export interface ProjectSummary extends Project {
     logs: number;
     errors: number;
+    owner: string | null;
 }
 
 export const CHANNELS = ['webhook', 'slack', 'email'] as const;

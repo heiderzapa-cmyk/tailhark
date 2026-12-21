@@ -5,8 +5,9 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde::Serialize;
 use serde_json::json;
+use std::collections::HashMap;
 
-use crate::access::{ensure_owner, project_ids};
+use crate::access::{ensure_can_view, ensure_owner};
 use crate::http::handlers::dashboard::{counts_by_project, hourly_series, log_rows, project_names};
 use crate::http::handlers::projects;
 use crate::http::ingest::{generate_api_key, hash_api_key};
@@ -45,23 +46,41 @@ struct ProjectSummary {
     project: Project,
     logs: i64,
     errors: i64,
+    owner: Option<String>,
 }
 
 pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
     let since = laravel::now().minus(24.hours()).timestamp();
-    let ids = project_ids(&user).await?;
+    let mut query = Project::query().order_by(Project::name.asc());
+    if !user.is_admin {
+        query = query.filter(Project::user_id.eq(user.id));
+    }
+    let records = query.get().await?;
+
+    let ids: Vec<i64> = records.iter().map(|project| project.id).collect();
+    let ids = if ids.is_empty() { vec![0] } else { ids };
     let totals = counts_by_project(since, None, &ids).await?;
     let errors = counts_by_project(since, Some(&["error", "critical"]), &ids).await?;
 
-    let projects: Vec<ProjectSummary> = Project::query()
-        .filter(Project::user_id.eq(user.id))
-        .order_by(Project::name.asc())
-        .get()
-        .await?
+    let owners: HashMap<u64, String> = if user.is_admin {
+        let owner_ids: Vec<u64> = records.iter().map(|project| project.user_id).collect();
+        User::query()
+            .filter(User::id.is_in(owner_ids))
+            .get()
+            .await?
+            .into_iter()
+            .map(|owner| (owner.id, owner.name))
+            .collect()
+    } else {
+        HashMap::new()
+    };
+
+    let projects: Vec<ProjectSummary> = records
         .into_iter()
         .map(|project| ProjectSummary {
             logs: totals.get(&project.id).copied().unwrap_or(0),
             errors: errors.get(&project.id).copied().unwrap_or(0),
+            owner: owners.get(&project.user_id).cloned(),
             project,
         })
         .collect();
@@ -96,7 +115,8 @@ pub async fn store(user: Authenticated<User>, Valid(input): Valid<NewProject>) -
 }
 
 pub async fn show(user: Authenticated<User>, project: Project) -> laravel::Result<Page> {
-    ensure_owner(&user, &project)?;
+    ensure_can_view(&user, &project)?;
+    let can_manage = project.user_id == user.id;
     let since = laravel::now().minus(24.hours()).timestamp();
     let now = laravel::now().timestamp();
     let names = project_names(std::slice::from_ref(&project));
@@ -129,7 +149,7 @@ pub async fn show(user: Authenticated<User>, project: Project) -> laravel::Resul
         .await?;
 
     let integrations = Integration::query()
-        .filter(Integration::user_id.eq(user.id))
+        .filter(Integration::user_id.eq(project.user_id))
         .order_by(Integration::name.asc())
         .get()
         .await?
@@ -139,7 +159,7 @@ pub async fn show(user: Authenticated<User>, project: Project) -> laravel::Resul
 
     Ok(inertia::render(
         "Projects/Show",
-        props! { project, stats, series, recent_logs, rules, integrations },
+        props! { project, stats, series, recent_logs, rules, integrations, can_manage },
     ))
 }
 

@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 
 import { PageHeader } from '@/components/page-header';
@@ -8,9 +8,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatNumber } from '@/lib/format';
 import { withAppLayout } from '@/layouts/app-layout';
-import type { ProjectSummary } from '@/types';
+import type { ProjectSummary, SharedProps } from '@/types';
 
 export default function ProjectsIndex({ projects }: { projects: ProjectSummary[] }) {
+    const isAdmin = usePage<SharedProps>().props.auth.user?.is_admin ?? false;
+
     return (
         <>
             <Head title="Projects" />
@@ -28,6 +30,7 @@ export default function ProjectsIndex({ projects }: { projects: ProjectSummary[]
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Project</TableHead>
+                                {isAdmin && <TableHead>Owner</TableHead>}
                                 <TableHead>Environment</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead className="text-right">Logs (24h)</TableHead>
@@ -37,7 +40,10 @@ export default function ProjectsIndex({ projects }: { projects: ProjectSummary[]
                         <TableBody>
                             {projects.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                                    <TableCell
+                                        colSpan={isAdmin ? 6 : 5}
+                                        className="h-24 text-center text-muted-foreground"
+                                    >
                                         No projects yet. Create one to get an API key.
                                     </TableCell>
                                 </TableRow>
@@ -50,6 +56,7 @@ export default function ProjectsIndex({ projects }: { projects: ProjectSummary[]
                                         </Link>
                                         <p className="font-mono text-xs text-muted-foreground">{project.slug}</p>
                                     </TableCell>
+                                    {isAdmin && <TableCell>{project.owner}</TableCell>}
                                     <TableCell>
                                         <Badge variant="outline" className="capitalize">
                                             {project.environment}
